@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tugas Bahasa Indonesia Kelas 1 SD - Hidup Hemat</title>
+    <style>
+        body { font-family: 'Arial', sans-serif; background-color: #f0f8f0; color: #333; line-height: 1.6; padding: 20px; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h1 { color: #2e7d32; text-align: center; }
+        .identitas-box { background: #e8f5e9; padding: 20px; border-radius: 10px; margin-bottom: 20px; }
+        input[type="text"], input[type="number"] { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        .soal { margin-bottom: 25px; padding: 15px; border-bottom: 1px solid #eee; }
+        .soal p { font-weight: bold; margin-bottom: 10px; }
+        .pilihan { display: block; margin-bottom: 8px; cursor: pointer; }
+        button { background-color: #4caf50; color: white; padding: 15px 30px; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; width: 100%; transition: 0.3s; }
+        button:hover { background-color: #45a049; }
+        #hasil { display: none; text-align: center; margin-top: 30px; padding: 20px; border: 2px solid #4caf50; border-radius: 10px; background: #f9fff9; }
+        .skor-besar { font-size: 48px; font-weight: bold; color: #2e7d32; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📝 Tugas Bahasa Indonesia: Hidup Hemat</h1>
+    <p style="text-align: center;">Halo! Mari belajar mengenal kata dan nilai uang. ✔️</p>
+
+    <div id="step1" class="identitas-box">
+        <label>Nama Lengkap:</label>
+        <input type="text" id="nama" placeholder="Masukkan nama kamu...">
+        <label>Nomor Absen:</label>
+        <input type="number" id="absen" placeholder="Nomor absen...">
+        <button onclick="mulaiKuis()">Mulai Mengerjakan ⬜</button>
+    </div>
+
+    <div id="quiz-area" class="hidden">
+        <form id="quizForm">
+            <div id="questionsContainer"></div>
+            <button type="button" onclick="hitungSkor()">Selesai & Lihat Skor ✔️</button>
+        </form>
+    </div>
+
+    <div id="hasil">
+        <h2>Hasil Pengerjaan</h2>
+        <p id="infoSiswa"></p>
+        <div class="skor-besar" id="skorDisplay">0</div>
+        <p>Hebat! Teruslah belajar dan menabung ya! 💰</p>
+        <button onclick="location.reload()" style="background-color: #888;">Ulangi Kuis</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "Kata 'hemat' terdiri dari berapa suku kata?", a: "B", ops: ["1", "2 (he-mat)", "3", "4"] },
+        { q: "Pemenggalan suku kata yang benar untuk kata 'uang' adalah...", a: "C", ops: ["ua-ng", "u-a-ng", "u-ang", "uan-g"] },
+        { q: "Benda apa yang digunakan untuk menyimpan uang koin di rumah?", a: "B", ops: ["Tas Sekolah", "Celengan", "Piring", "Kotak Pensil"] },
+        { q: "Suku kata pada kata 'dompet' adalah...", a: "B", ops: ["do-mpe-t", "dom-pet", "d-om-pet", "do-mpet"] },
+        { q: "Uang logam perak dengan angka 500 dibaca...", a: "B", ops: ["Lima puluh rupiah", "Lima ratus rupiah", "Lima ribu rupiah", "Lima rupiah"] },
+        { q: "Manakah yang merupakan kata benda untuk menulis?", a: "B", ops: ["Berjalan", "Pensil", "Makan", "Rajin"] },
+        { q: "Kata 'belanja' memiliki berapa suku kata?", a: "B", ops: ["2", "3 (be-lan-ja)", "4", "5"] },
+        { q: "Jika ingin hemat, saat keluar kamar kita harus mematikan...", a: "B", ops: ["Pintu", "Lampu", "Lantai", "Sepatu"] },
+        { q: "Uang kertas berwarna abu-abu biasanya bernilai...", a: "A", ops: ["Dua ribu rupiah", "Sepuluh ribu rupiah", "Lima puluh ribu rupiah", "Seratus ribu rupiah"] },
+        { q: "Pemenggalan suku kata yang tepat untuk 'tabung' adalah...", a: "B", ops: ["tab-ung", "ta-bung", "ta-bu-ng", "t-a-b-u-n-g"] },
+        { q: "Sita menyisihkan uang sakunya setiap hari. Sita sedang...", a: "B", ops: ["Jajan", "Menabung", "Bermain", "Tidur"] },
+        { q: "Manakah yang merupakan ciri uang logam?", a: "B", ops: ["Berbentuk lembaran", "Koin bulat dan keras", "Bisa robek", "Berwarna biru"] },
+        { q: "Kata 'sepatu' terdiri dari suku kata...", a: "A", ops: ["se-pa-tu", "sep-a-tu", "se-pat-u", "sep-atu"] },
+        { q: "Uang kertas Rp1.000 memiliki nilai...", a: "B", ops: ["Seratus rupiah", "Seribu rupiah", "Sepuluh ribu rupiah", "Satu rupiah"] },
+        { q: "Alat tukar yang sah untuk membeli barang adalah...", a: "B", ops: ["Daun", "Uang", "Batu", "Mainan"] },
+        { q: "Kata 'kertas' dipenggal menjadi...", a: "A", ops: ["ker-tas", "ke-rtas", "kerta-s", "kert-as"] },
+        { q: "Berapa jumlah suku kata pada 'sarapan'?", a: "B", ops: ["2", "3 (sa-ra-pan)", "4", "1"] },
+        { q: "Dua keping uang logam Rp200 nilainya sama dengan...", a: "B", ops: ["Seratus rupiah", "Empat ratus rupiah", "Dua ratus rupiah", "Lima ratus rupiah"] },
+        { q: "Kata 'seribu' memiliki suku kata...", a: "A", ops: ["se-ri-bu", "ser-i-bu", "se-rib-u", "seri-bu"] },
+        { q: "Manakah contoh sikap boros?", a: "C", ops: ["Membeli buku", "Makan sehat", "Membeli mainan mahal yang sudah punya", "Menabung"] },
+        { q: "Kata 'koin' dipenggal menjadi...", a: "A", ops: ["ko-in", "k-o-i-n", "koi-n", "koin"] },
+        { q: "Uang kertas Rp5.000 berwarna...", a: "B", ops: ["Merah", "Cokelat/Kuning tua", "Hijau", "Ungu"] },
+        { q: "Berapa suku kata pada kata 'kebutuhan'?", a: "B", ops: ["3", "4 (ke-bu-tu-han)", "5", "2"] },
+        { q: "Cara hemat jajan di sekolah adalah...", a: "B", ops: ["Beli semua", "Bawa bekal", "Tidak makan", "Minta teman"] },
+        { q: "Pemenggalan suku kata untuk 'minum' adalah...", a: "A", ops: ["mi-num", "min-um", "m-i-n-u-m", "minu-m"] },
+        { q: "Benda untuk menulis di papan tulis adalah...", a: "B", ops: ["Penghapus", "Spidol", "Penggaris", "Meja"] },
+        { q: "Kata 'listrik' dipenggal menjadi...", a: "A", ops: ["li-strik", "lis-trik", "list-rik", "li-stri-k"] },
+        { q: "Lima keping koin Rp1.000 jumlahnya...", a: "B", ops: ["Dua ribu", "Lima ribu", "Sepuluh ribu", "Seribu"] },
+        { q: "Menutup keran air setelah dipakai adalah hemat...", a: "B", ops: ["Uang", "Air", "Listrik", "Waktu"] },
+        { q: "Kata 'makan' memiliki suku kata...", a: "A", ops: ["ma-kan", "mak-an", "m-a-k-a-n", "maka-n"] },
+        { q: "Manakah benda yang berbentuk cair?", a: "B", ops: ["Meja", "Susu", "Buku", "Tas"] },
+        { q: "Uang kertas Rp10.000 berwarna...", a: "B", ops: ["Hijau", "Ungu", "Biru", "Merah"] },
+        { q: "Berapa suku kata pada kata 'rumah'?", a: "B", ops: ["1", "2 (ru-mah)", "3", "4"] },
+        { q: "Jika ingin sepatu baru, sebaiknya kita...", a: "B", ops: ["Menangis", "Menabung", "Memaksa Ayah", "Mencuri"] },
+        { q: "Suku kata pada kata 'pensil' adalah...", a: "A", ops: ["pen-sil", "pe-nsil", "pens-il", "pen-si-l"] },
+        { q: "Manakah benda yang ada di dalam tas sekolah?", a: "B", ops: ["Bantal", "Buku tulis", "Kompor", "Kasur"] },
+        { q: "Kata 'sekolah' memiliki berapa suku kata?", a: "B", ops: ["2", "3 (se-ko-lah)", "4", "1"] },
+        { q: "Uang logam dengan angka 100 dibaca...", a: "A", ops: ["Seratus rupiah", "Seribu rupiah", "Lima ratus rupiah", "Sepuluh rupiah"] },
+        { q: "Lengkapi peribahasa: Hemat pangkal...", a: "B", ops: ["Sedih", "Kaya", "Pandai", "Lapar"] },
+        { q: "Suku kata pada kata 'uang' terdiri dari...", a: "A", ops: ["u-ang", "ua-ng", "uan-g", "u-a-ng"] }
+    ];
+
+    function mulaiKuis() {
+        const nama = document.getElementById('nama').value;
+        const absen = document.getElementById('absen').value;
+        if (nama === "" || absen === "") {
+            alert("Isi nama dan nomor absen dulu ya!");
+            return;
+        }
+        document.getElementById('step1').classList.add('hidden');
+        document.getElementById('quiz-area').classList.remove('hidden');
+        tampilkanSoal();
+    }
+
+    function tampilkanSoal() {
+        const container = document.getElementById('questionsContainer');
+        questions.forEach((item, index) => {
+            let html = `<div class="soal"><p>${index + 1}. ${item.q}</p>`;
+            item.ops.forEach((opt, i) => {
+                const kode = String.fromCharCode(65 + i);
+                html += `<label class="pilihan"><input type="radio" name="q${index}" value="${kode}"> ${kode}. ${opt}</label>`;
+            });
+            html += `</div>`;
+            container.innerHTML += html;
+        });
+    }
+
+    function hitungSkor() {
+        let bener = 0;
+        questions.forEach((item, index) => {
+            const jawaban = document.querySelector(`input[name="q${index}"]:checked`);
+            if (jawaban && jawaban.value === item.a) {
+                bener++;
+            }
+        });
+
+        const totalSkor = bener * 2.5;
+        const nama = document.getElementById('nama').value;
+        const absen = document.getElementById('absen').value;
+
+        document.getElementById('quiz-area').classList.add('hidden');
+        document.getElementById('hasil').style.display = 'block';
+        document.getElementById('infoSiswa').innerText = `Nama: ${nama} | No. Absen: ${absen}`;
+        document.getElementById('skorDisplay').innerText = totalSkor;
+    }
+</script>
+
+</body>
+</html>
